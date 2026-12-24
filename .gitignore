@@ -1,0 +1,24 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Build
+target/
+build/
+out/
+*.class
+
+# Logs & temp
+logs/
+*.log
+.tmp/
+.screenshots/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env & secrets
+.env
+*.local
