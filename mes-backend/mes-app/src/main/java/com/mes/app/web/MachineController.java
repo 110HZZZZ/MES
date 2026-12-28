@@ -54,4 +54,12 @@ public class MachineController {
         machineService.updateCapacity(id, maxQty);
         return ApiResponse.ok();
     }
+
+    /** 机台装载 Recipe（code#version），进站一致性比对基准 */
+    @PutMapping("/{id}/recipe")
+    public ApiResponse<Void> loadRecipe(@PathVariable Long id,
+                                        @RequestParam Long recipeId) {
+        machineService.loadRecipe(id, recipeId);
+        return ApiResponse.ok();
+    }
 }

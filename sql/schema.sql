@@ -40,6 +40,7 @@ CREATE TABLE machine (
     status       VARCHAR(16) NOT NULL DEFAULT 'IDLE' COMMENT '机台状态: RUN/IDLE/DOWN/PM (SEMI E10)',
     max_qty      INT NOT NULL DEFAULT 1 COMMENT '容量上限（可同时容纳 Lot 数）',
     current_qty  INT NOT NULL DEFAULT 0 COMMENT '当前在机 Lot 数',
+    loaded_recipe_code VARCHAR(48) NULL COMMENT '当前装载 Recipe（code#version），进站一致性比对基准',
     version      INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
     updated_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',

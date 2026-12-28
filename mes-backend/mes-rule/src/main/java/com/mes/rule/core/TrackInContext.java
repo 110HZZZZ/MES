@@ -8,7 +8,7 @@ import lombok.Data;
  * 进站校验上下文：由过账引擎在规则链执行前组装（纯数据，规则实现不依赖持久层）。
  */
 @Data
-@Builder
+@Builder(toBuilder = true)
 public class TrackInContext {
 
     private String lotId;

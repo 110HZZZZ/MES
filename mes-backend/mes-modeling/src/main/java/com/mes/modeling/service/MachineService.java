@@ -6,7 +6,9 @@ import com.mes.common.api.ErrorCode;
 import com.mes.common.enums.MachineStatus;
 import com.mes.common.exception.BizException;
 import com.mes.modeling.entity.Machine;
+import com.mes.modeling.entity.Recipe;
 import com.mes.modeling.mapper.MachineMapper;
+import com.mes.modeling.mapper.RecipeMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class MachineService {
 
     private final MachineMapper machineMapper;
+    private final RecipeMapper recipeMapper;
+
+    /**
+     * 机台装载 Recipe（code#version）：进站一致性比对基准（FR-05-2）。
+     */
+    @Transactional
+    public void loadRecipe(Long id, Long recipeId) {
+        Recipe recipe = recipeMapper.selectById(recipeId);
+        if (recipe == null) {
+            throw new BizException(ErrorCode.DATA_NOT_FOUND, "配方不存在: " + recipeId);
+        }
+        Machine machine = getById(id);
+        machine.setLoadedRecipeCode(recipe.getRecipeCode() + "#" + recipe.getVersion());
+        if (machineMapper.updateById(machine) == 0) {
+            throw new BizException(ErrorCode.CONCURRENT_CONFLICT);
+        }
+    }
 
     public Page<Machine> page(long pageNum, long pageSize, String status) {
         LambdaQueryWrapper<Machine> wrapper = new LambdaQueryWrapper<Machine>()

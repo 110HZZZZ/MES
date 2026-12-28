@@ -27,6 +27,9 @@ public class Machine {
     private Integer maxQty;
     private Integer currentQty;
 
+    /** 当前装载 Recipe（code#version），进站一致性比对基准 */
+    private String loadedRecipeCode;
+
     @Version
     private Integer version;
 
