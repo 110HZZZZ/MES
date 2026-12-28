@@ -42,6 +42,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 过账引擎（FR-03，技术核心）。
@@ -179,11 +180,17 @@ public class PostingService {
         record.setReasonCode(request.reasonCode());
         record.setReasonDetail(request.reasonDetail());
         record.setOperator(request.operator());
+        record.setQtimeTaskId(request.qtimeTaskId());
         record.setOpenedAt(LocalDateTime.now());
         holdRecordMapper.insert(record);
 
         insertHistory(lot, LotEvent.HOLD, LotStatus.HELD, machineId, request.operator(), request.requestId());
-        qTimeService.cancelTask(lotId, lot.getCurrentStepSeq(), LocalDateTime.now());
+        // 离开等待取消 Q-Time 任务（FR-04-5）。
+        // 系统自动 Hold（qtimeTaskId 非空）跳过：该任务由 Q-Time 扫描器标记 EXPIRED，
+        // 且扫描器可能以模拟时钟运行，此处 cancelTask 不应触碰到期任务
+        if (request.qtimeTaskId() == null) {
+            qTimeService.cancelTask(lotId, lot.getCurrentStepSeq(), LocalDateTime.now());
+        }
         insertOutbox(lot, LotEvent.HOLD, LotStatus.HELD);
     }
 
@@ -279,9 +286,14 @@ public class PostingService {
                 expectedRecipe = recipe.getRecipeCode() + "#" + recipe.getVersion();
             }
         }
+        // FR-05-4：硬超时（含自动 Hold 尚未执行到的临界窗口）拒绝进站，须先走超时处置流程
         boolean qtimeExpired = qTimeTaskMapper.selectCount(new LambdaQueryWrapper<QTimeTask>()
                 .eq(QTimeTask::getLotId, lot.getLotId())
-                .eq(QTimeTask::getStatus, QTimeTaskStatus.EXPIRED.name())) > 0;
+                .le(QTimeTask::getDueTimeoutAt, LocalDateTime.now())
+                .in(QTimeTask::getStatus, List.of(
+                        QTimeTaskStatus.REGISTERED.name(),
+                        QTimeTaskStatus.WARNING.name(),
+                        QTimeTaskStatus.EXPIRED.name()))) > 0;
 
         return TrackInContext.builder()
                 .lotId(lot.getLotId())

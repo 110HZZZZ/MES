@@ -20,6 +20,15 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Kafka 不可用时快速失败（默认 60s 阻塞会占满调度线程，拖垮 Q-Time 扫描）
+      properties:
+        max.block.ms: 3000
+
+  # Outbox 投递与 Q-Time 扫描分线程运行，互不阻塞
+  task:
+    scheduling:
+      pool:
+        size: 4
 
 mybatis-plus:
   configuration:

@@ -25,10 +25,16 @@ import java.util.concurrent.TimeUnit;
 public class OutboxPublisher {
 
     private static final String TOPIC_LOT_STATUS = "lot.status.changed";
+    private static final String TOPIC_QTIME_WARNING = "qtime.warning";
     private static final int MAX_RETRY = 10;
 
     private final EventOutboxMapper outboxMapper;
     private final KafkaTemplate<String, String> kafkaTemplate;
+
+    /** 按事件类型路由 topic：LOT_STATUS_CHANGED → lot.status.changed，QTIME_WARNING → qtime.warning */
+    private String topicOf(String eventType) {
+        return "QTIME_WARNING".equals(eventType) ? TOPIC_QTIME_WARNING : TOPIC_LOT_STATUS;
+    }
 
     @Scheduled(fixedDelay = 1000)
     public void publishPending() {
@@ -38,7 +44,7 @@ public class OutboxPublisher {
                 .last("LIMIT 100"));
         for (EventOutbox outbox : pending) {
             try {
-                kafkaTemplate.send(TOPIC_LOT_STATUS, outbox.getAggregateId(), outbox.getPayload())
+                kafkaTemplate.send(topicOf(outbox.getEventType()), outbox.getAggregateId(), outbox.getPayload())
                         .get(3, TimeUnit.SECONDS);
                 outbox.setStatus("SENT");
                 outbox.setSentAt(LocalDateTime.now());
