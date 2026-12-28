@@ -4,6 +4,9 @@ import com.mes.common.api.ApiResponse;
 import com.mes.common.api.ErrorCode;
 import com.mes.common.exception.BizException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -18,6 +21,20 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleBizException(BizException e) {
         log.warn("业务异常: code={}, message={}", e.getErrorCode().getCode(), e.getMessage());
         return ApiResponse.fail(e.getErrorCode(), e.getMessage());
+    }
+
+    /** 数据库唯一键冲突兜底（并发下先查后插的竞态兜底） */
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ApiResponse<Void> handleDuplicateKey(DuplicateKeyException e) {
+        log.warn("唯一键冲突", e);
+        return ApiResponse.fail(ErrorCode.DUPLICATE_CODE);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ApiResponse<Void> handleValidation(MethodArgumentNotValidException e) {
+        FieldError fieldError = e.getBindingResult().getFieldError();
+        String detail = fieldError == null ? "" : fieldError.getField() + " " + fieldError.getDefaultMessage();
+        return ApiResponse.fail(ErrorCode.PARAM_INVALID, detail);
     }
 
     @ExceptionHandler(Exception.class)

@@ -24,7 +24,13 @@ public enum ErrorCode {
     MACHINE_CAPACITY_FULL("B0203", "机台容量已满"),
 
     RECIPE_MISMATCH("B0301", "Recipe 不一致"),
-    QTIME_EXPIRED("B0401", "Q-Time 已硬超时，须先走超时处置流程");
+    QTIME_EXPIRED("B0401", "Q-Time 已硬超时，须先走超时处置流程"),
+
+    DATA_NOT_FOUND("B0901", "数据不存在"),
+    DUPLICATE_CODE("B0902", "编码已存在"),
+    CONCURRENT_CONFLICT("B0903", "并发冲突，请重试"),
+    ROUTE_IN_USE("B0904", "工艺路线已被批次引用，修改须升级版本"),
+    PARAM_INVALID("B0905", "参数校验失败");
 
     private final String code;
     private final String message;
