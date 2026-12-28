@@ -1,6 +1,7 @@
 package com.mes.app.web;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mes.common.api.ApiResponse;
 import com.mes.fsm.entity.Lot;
 import com.mes.fsm.entity.LotStateHistory;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -33,6 +35,18 @@ public class LotController {
     private final PostingService postingService;
     private final LotMapper lotMapper;
     private final LotStateHistoryMapper historyMapper;
+
+    /** Lot 分页查询（可选状态过滤），供前端列表页使用 */
+    @GetMapping
+    public ApiResponse<?> page(@RequestParam(defaultValue = "1") long pageNum,
+                               @RequestParam(defaultValue = "20") long pageSize,
+                               @RequestParam(required = false) String status) {
+        Page<Lot> page = lotMapper.selectPage(new Page<>(pageNum, pageSize),
+                new LambdaQueryWrapper<Lot>()
+                        .eq(status != null && !status.isBlank(), Lot::getStatus, status)
+                        .orderByDesc(Lot::getId));
+        return ApiResponse.ok(page);
+    }
 
     /** 创建 Lot（FR-01-4） */
     @PostMapping

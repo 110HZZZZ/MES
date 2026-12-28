@@ -46,6 +46,11 @@ public class MachineGroupService {
         return group;
     }
 
+    /** 全量机台组列表（供前端下拉/列表页使用） */
+    public List<MachineGroup> listAll() {
+        return groupMapper.selectList(null);
+    }
+
     public List<Long> memberIds(Long groupId) {
         return itemMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<MachineGroupItem>()
                         .eq(MachineGroupItem::getGroupId, groupId))

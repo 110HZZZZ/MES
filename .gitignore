@@ -9,6 +9,10 @@ build/
 out/
 *.class
 
+# Frontend
+node_modules/
+dist/
+
 # Logs & temp
 logs/
 *.log
