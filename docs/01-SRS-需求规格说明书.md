@@ -5,7 +5,7 @@
 | 文档编号 | SRS-MES-CORE-001 |
 | 版本 | V1.0（草案） |
 | 状态 | 评审中 |
-| 技术栈基线 | Java 17 · Spring Boot · MyBatis-Plus · PostgreSQL/MySQL · Redis · Kafka · Vue3 |
+| 技术栈基线 | Java 17 · Spring Boot · MyBatis-Plus · MySQL 8 · Redis · Kafka · Vue3 |
 
 ---
 
@@ -61,7 +61,7 @@
 
 ### 2.3 运行环境与约束
 - 服务端：Java 17 + Spring Boot 3.x，单体分模块起步（模块边界清晰，可演进为微服务）
-- 存储：PostgreSQL（首选）/ MySQL；Redis 6+（分布式锁、延迟队列）；Kafka 3.x（状态变更事件、削峰）
+- 存储：MySQL 8.0（InnoDB，事务隔离级别 RC/RR 详见并发设计）；Redis 6+（分布式锁、延迟队列）；Kafka 3.x（状态变更事件、削峰）
 - 前端：Vue3 + Vite + Element Plus / Ant Design Vue
 - 部署：Docker 容器化，支持 docker-compose 单机与 K8s 集群两种形态
 
