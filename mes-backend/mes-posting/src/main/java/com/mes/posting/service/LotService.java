@@ -91,7 +91,7 @@ public class LotService {
         } catch (DuplicateKeyException e) {
             throw new BizException(ErrorCode.DUPLICATE_CODE, "批次编号已存在: " + lotId);
         }
-        insertHistory(lot, LotEvent.RELEASE, LotStatus.CREATED, request.operator(), "CREATE");
+        insertHistory(lot, "CREATE", LotStatus.CREATED, request.operator(), "CREATE");
         return lotId;
     }
 
@@ -120,7 +120,7 @@ public class LotService {
                 lot.getCurrentStepSeq(), null, lot.getVersion()) == 0) {
             throw new BizException(ErrorCode.LOT_VERSION_CONFLICT);
         }
-        insertHistory(lot, LotEvent.RELEASE, result.toStatus(), operator, requestId);
+        insertHistory(lot, LotEvent.RELEASE.name(), result.toStatus(), operator, requestId);
         qTimeService.registerTask(lotId, lot.getRouteId(), lot.getRouteVersion(),
                 lot.getCurrentStepSeq(), LocalDateTime.now());
         insertOutbox(lot, LotEvent.RELEASE, result.toStatus());
@@ -158,12 +158,11 @@ public class LotService {
         return count == null ? 0 : count.intValue();
     }
 
-    private void insertHistory(Lot lot, LotEvent event, LotStatus toStatus,
+    private void insertHistory(Lot lot, String event, LotStatus toStatus,
                                String operator, String requestId) {
         LotStateHistory history = new LotStateHistory();
         history.setLotId(lot.getLotId());
-        history.setEvent(event == LotEvent.RELEASE && LotStatus.CREATED.name().equals(lot.getStatus())
-                ? "CREATE" : event.name());
+        history.setEvent(event);
         history.setFromStatus(lot.getStatus());
         history.setToStatus(toStatus.name());
         history.setOperator(operator == null ? "SYSTEM" : operator);
